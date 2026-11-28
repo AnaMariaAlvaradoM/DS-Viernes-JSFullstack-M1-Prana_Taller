@@ -1,14 +1,24 @@
 import * as clasesServices from '../services/clases.service.js';
 
-export function listarClases(req, res){
-    res.json(clasesServices.listar());
+
+export async function listarClases(req, res) {
+  res.json(await clasesServices.listar());
 }
 
-export function obtenerClase(req, res){
-    const id = Number(req.params.id);
-    const clase = clasesServices.buscarPorId(id);
-    if(!clase){
-        return res.status(404).json({ error: `No existe la clase con id ${id}` });
-    }
-    res.status(200).json(clase);
+export async function obtenerClase(req, res) {
+  res.json(await clasesServices.buscarPorId(req.params.id));
+}
+
+export async function crearClase(req, res) {
+  const clase = await clasesServices.crear(req.body);
+  res.status(201).json(clase);
+}
+
+export async function actualizarClase(req, res) {
+  res.json(await clasesServices.actualizar(req.params.id, req.body));
+}
+
+export async function eliminarClase(req, res) {
+  await clasesServices.eliminar(req.params.id);
+  res.status(204).end();
 }

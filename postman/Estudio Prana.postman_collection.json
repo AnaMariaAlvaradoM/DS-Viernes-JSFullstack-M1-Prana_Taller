@@ -14,7 +14,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"claseId\": 2,\r\n    \"alumnoNombre\": \"Richard\",\r\n    \"alumnoCorreo\": \"richard@gmail.com\"\r\n}",
+          "raw": "{\r\n  \"alumnoNombre\": \"Ana Pérez\",\r\n  \"alumnoCorreo\": \"ana@email.com\",\r\n  \"claseId\": -5\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -125,6 +125,14 @@
             "2"
           ]
         }
+      },
+      "response": []
+    },
+    {
+      "name": "obtener una clase",
+      "request": {
+        "method": "GET",
+        "header": []
       },
       "response": []
     }

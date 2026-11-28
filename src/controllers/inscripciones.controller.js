@@ -1,39 +1,25 @@
 import * as inscripcionesServices from '../services/inscripciones.service.js';
 
-export function listarInscripciones(req, res){
-    res.json(inscripcionesServices.listar());
+export async function listarInscripciones(req, res){
+    res.json(await inscripcionesServices.listar());
 }
 
-export function crearInscripcion(req, res){
-    const inscripcion = inscripcionesServices.crear(req.body);
+export async function crearInscripcion(req, res){
+    const inscripcion = await inscripcionesServices.crear(req.body);
     res.status(201).json(inscripcion);
 }
 
-export function obtenerInscripcion(req, res){
-    const id = Number(req.params.id);
-    const inscripcion = inscripcionesServices.buscarPorId(id);
-    if(!inscripcion){
-        return res.status(404).json({ error: `No existe la inscripción con id ${id}` });
-    }
-    res.status(200).json(inscripcion);
+export async function obtenerInscripcion(req, res){
+    res.json(await inscripcionesServices.buscarPorId(req.params.id));
 }
 
-export function cambiarEstado(req, res){
-    const id = Number(req.params.id);
-    const inscripcion = inscripcionesServices.cambiarEstado(id, req.body.estado);
-    if(!inscripcion){
-        return res.status(404).json({ error: `No existe la inscripción con id ${id}` });
-    }
-    res.json(inscripcion);
+export async function cambiarEstado(req, res){
+    res.json(await inscripcionesServices.cambiarEstado(req.params.id, req.body.estado));
 }
 
 
-export function eliminarInscripcion(req, res){
-    const id = Number(req.params.id);
-    const inscripcion = inscripcionesServices.eliminar(id);
-    if(!inscripcion){
-        return res.status(404).json({ error: `No existe la inscripción con id ${id}` });
-    }
+export async function eliminarInscripcion(req, res){
+    await inscripcionesServices.eliminar(req.params.id);
     res.status(204).end();
 }
 

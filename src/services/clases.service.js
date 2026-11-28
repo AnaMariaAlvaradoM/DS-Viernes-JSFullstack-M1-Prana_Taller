@@ -1,18 +1,61 @@
-const clases = [
-    {id: 1, nombre: 'Hatha suave', instructora: "Lucía Ortiz", horario: "Lunes 7:00 a.m.", cupo: 15},
-    {id: 2, nombre: 'Vinyasa Yoga', instructora: "Paola Sanchez", horario: "Lunes 7:00 a.m.", cupo: 14},
-    {id: 3, nombre: 'Power Yoga', instructora: "Daviana Herrera", horario: "Lunes 7:00 a.m.", cupo: 13},
-    {id: 4, nombre: 'Yoga restaurativo', instructora: "Adriana Martinez", horario: "Lunes 7:00 a.m.", cupo: 12}
-];
+
+import prisma from '../lib/prisma.js';
+import { exigirTexto, leerId } from "../lib/validaciones.js";
+ import { ErrorHttp } from "../lib/error-http.js";
+
+function validarClase(datos) {
+  exigirTexto(datos, "nombre");
+  exigirTexto(datos, "instructora");
+  exigirTexto(datos, "horario");
+
+  if (!Number.isInteger(datos.cupo) || datos.cupo < 1 || datos.cupo > 15) {
+    throw new ErrorHttp(400, "cupo debe ser un número entero entre 1 y 15");
+  }
+}
+
 
 export function listar() {
-    return clases;
+    return prisma.clase.findMany({orderBy: {id: 'asc'}});
 }
 
-export function buscarPorId(id){
-    return clases.find((c) => c.id === id);
+export async function buscarPorId(valorId) {
+  const id = leerId(valorId, "clase");
+  const clase = await prisma.clase.findUnique({ where: { id } });
 
+  if (!clase) {
+    throw new ErrorHttp(404, `No existe la clase con id ${id}`);
+  }
+
+  return clase;
 }
+
+export function crear(datos = {}) {
+  validarClase(datos);
+
+  return prisma.clase.create({
+    data: { nombre: datos.nombre, instructora: datos.instructora, horario: datos.horario, cupo: datos.cupo },
+  });
+}
+
+export async function actualizar(valorId, datos = {}) {
+  const clase = await buscarPorId(valorId);
+  validarClase(datos);
+  return prisma.clase.update({
+    where: { id: clase.id },
+    data: { nombre: datos.nombre, instructora: datos.instructora, horario: datos.horario, cupo: datos.cupo },
+  });
+}
+
+
+export async function eliminar(valorId) {
+  const clase = await buscarPorId(valorId);
+  const inscripciones = await prisma.inscripcion.count({ where: { claseId: clase.id } });
+  if (inscripciones > 0) {
+    throw new ErrorHttp(409, `No se puede eliminar "${clase.nombre}": tiene ${inscripciones} inscripción(es) registrada(s)`);
+  }
+  await prisma.clase.delete({ where: { id: clase.id } });
+}
+
 
 
 

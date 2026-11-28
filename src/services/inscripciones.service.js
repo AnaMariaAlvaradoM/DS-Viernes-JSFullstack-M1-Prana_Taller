@@ -1,46 +1,60 @@
-const inscripciones = [];
-let siguienteId = 1;
+import prisma from '../lib/prisma.js';
+import { ErrorHttp } from '../lib/error-http.js';
+import { leerId, exigirTexto, exigirCorreo } from '../lib/validaciones.js';
+import * as clasesService from './clases.service.js';
 
-export function crear(datos) {
-    const inscripcion = {
-        id: siguienteId,
-        claseId: datos.claseId,
+const ESTADOS = ['PENDIENTE', 'CONFIRMADA', 'CANCELADA', 'ASISTIO'];
+
+function validarDatos(datos){
+    exigirTexto(datos, 'alumnoNombre');
+    exigirTexto(datos, 'alumnoCorreo'); 
+    exigirCorreo(datos, 'alumnoCorreo');
+    return leerId(datos.claseId, "clase");}
+
+export async function crear(datos = {}) {
+
+const claseId = validarDatos(datos);
+const clase = await clasesService.buscarPorId(claseId);
+  const cantidad = await prisma.inscripcion.count({ where: { claseId: clase.id, estado: {not: 'CANCELADA'} }, });
+  if(cantidad >= clase.cupo){
+    throw new ErrorHttp(409, `No se puede inscribir a la clase con id ${clase.id} porque ya está llena (cupo: ${clase.cupo})`);
+  }
+
+  return prisma.inscripcion.create({
+    data: {
+        claseId: clase.id,
         alumnoNombre: datos.alumnoNombre,
         alumnoCorreo: datos.alumnoCorreo,
-        estado: 'PENDIENTE',
-    };
-    siguienteId++;
-    inscripciones.push(inscripcion);
-    return inscripcion;
-}
+    },
+  });
+};
 
 export function listar(){
-    return inscripciones;
+    return prisma.inscripcion.findMany({orderBy: {id: 'asc'}});
 }
 
-export function buscarPorId(id){
-    return inscripciones.find((c) => c.id === id);
+export async function buscarPorId(valorId){
+    const id = leerId(valorId, 'inscripcion');
+    const inscripcion = await prisma.inscripcion.findUnique({ where: { id } });
 
-}
-
-
-export function cambiarEstado(id, estado){
-    const inscripcion = buscarPorId(id);
-    if(!inscripcion){
-        return undefined;
-    }
-    inscripcion.estado = estado;
+    if (!inscripcion) throw new ErrorHttp(404, `No existe la inscripcion con id ${valorId}`);
     return inscripcion;
+
 }
 
-export function eliminar(id){
-    const posicion = inscripciones.findIndex((c) => c.id === id);
 
-    if(posicion === -1){
-        return false;
+
+
+export async function cambiarEstado(id, estado){
+    const inscripcion = await buscarPorId(id);
+    if(!ESTADOS.includes(estado)){
+        throw new ErrorHttp(400, `El estado debe ser uno de: ${ESTADOS.join(', ')}`);
     }
+        return prisma.inscripcion.update({ where: { id: inscripcion.id }, data: { estado } });
 
-    inscripciones.splice(posicion, 1)
-    return true;
-    
+}
+
+export async function eliminar(id){
+    const inscripcion = await buscarPorId(id);
+    await prisma.inscripcion.delete({ where: { id: inscripcion.id } }); 
 }
