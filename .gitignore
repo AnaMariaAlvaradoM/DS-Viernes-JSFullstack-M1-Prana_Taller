@@ -1,6 +1,7 @@
 node_modules/
 resultado.json
 notas.csv
+pnpm-lock.yaml
 
 # Fase 3: tu contraseña de PostgreSQL vive en .env (nunca se sube) y el cliente de Prisma se genera con npx prisma generate
 .env
