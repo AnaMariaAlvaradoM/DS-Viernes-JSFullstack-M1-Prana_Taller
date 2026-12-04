@@ -6,8 +6,8 @@ import {
   eliminarInscripcion,
 } from '../services/inscripciones.service.js';
 
-function registrarInscripcion(req, res) {
-  const inscripcion = crearInscripcion(
+async function registrarInscripcion(req, res) {
+  const inscripcion = await crearInscripcion(
     req.body.claseId,
     req.body.alumnoNombre,
     req.body.alumnoCorreo,
@@ -15,8 +15,8 @@ function registrarInscripcion(req, res) {
   res.status(201).json(inscripcion);
 }
 
-function listarInscripciones(req, res) {
-  const inscripciones = obtenerInscripciones();
+async function listarInscripciones(req, res) {
+  const inscripciones = await obtenerInscripciones();
   res.json(inscripciones);
 }
 
@@ -26,30 +26,33 @@ function inscripcionNoEncontrada(res, inscripcionId) {
   });
 }
 
-function obtenerInscripcion(req, res) {
+async function obtenerInscripcion(req, res) {
   const inscripcionId = Number(req.params.id);
-  const inscripcion = obtenerInscripcionPorId(inscripcionId);
+  const inscripcion = await obtenerInscripcionPorId(inscripcionId);
   if (!inscripcion) {
     return inscripcionNoEncontrada(res, inscripcionId);
   }
   res.json(inscripcion);
 }
 
-function actualizarEstado(req, res) {
+async function actualizarEstado(req, res) {
   const inscripcionId = Number(req.params.id);
   const nuevoEstado = req.body.estado;
 
-  const inscripcion = actualizarEstadoInscripcion(inscripcionId, nuevoEstado);
+  const inscripcion = await actualizarEstadoInscripcion(
+    inscripcionId,
+    nuevoEstado,
+  );
   if (!inscripcion) {
     return inscripcionNoEncontrada(res, inscripcionId);
   }
   res.json(inscripcion);
 }
 
-function borrarInscripcion(req, res) {
+async function borrarInscripcion(req, res) {
   const inscripcionId = Number(req.params.id);
 
-  const eliminada = eliminarInscripcion(inscripcionId);
+  const eliminada = await eliminarInscripcion(inscripcionId);
   if (!eliminada) {
     return inscripcionNoEncontrada(res, inscripcionId);
   }

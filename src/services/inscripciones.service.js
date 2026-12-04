@@ -1,43 +1,37 @@
-const inscripciones = [];
-
-let contador = 1;
+import prisma from '../lib/prisma.js';
 
 function crearInscripcion(claseId, alumnoNombre, alumnoCorreo) {
-  const inscripcion = {
-    id: contador++,
-    claseId,
-    alumnoNombre,
-    alumnoCorreo,
-    estado: 'PENDIENTE',
-  };
-  inscripciones.push(inscripcion);
-  return inscripcion;
+  return prisma.inscripcion.create({
+    data: { claseId, alumnoNombre, alumnoCorreo },
+  });
 }
 
 function obtenerInscripciones() {
-  return inscripciones;
+  return prisma.inscripcion.findMany();
 }
 
 function obtenerInscripcionPorId(id) {
-  return inscripciones.find((inscripcion) => inscripcion.id === id);
+  return prisma.inscripcion.findUnique({ where: { id } });
 }
 
-function actualizarEstadoInscripcion(id, nuevoEstado) {
-  const inscripcion = obtenerInscripcionPorId(id);
+async function actualizarEstadoInscripcion(id, nuevoEstado) {
+  const inscripcion = await obtenerInscripcionPorId(id);
   if (!inscripcion) {
     return undefined;
   }
-  inscripcion.estado = nuevoEstado;
-  return inscripcion;
+  return prisma.inscripcion.update({
+    where: { id },
+    data: { estado: nuevoEstado },
+  });
 }
 
-function eliminarInscripcion(id) {
-  const index = inscripciones.findIndex((inscripcion) => inscripcion.id === id);
-  if (index !== -1) {
-    inscripciones.splice(index, 1);
-    return true;
+async function eliminarInscripcion(id) {
+  const inscripcion = await obtenerInscripcionPorId(id);
+  if (!inscripcion) {
+    return false;
   }
-  return false;
+  await prisma.inscripcion.delete({ where: { id } });
+  return true;
 }
 
 export {
