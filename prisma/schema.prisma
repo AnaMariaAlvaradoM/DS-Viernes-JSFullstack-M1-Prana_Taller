@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Estado {
+  PENDIENTE
+  CONFIRMADA
+  CANCELADA
+  ASISTIO
+}
+
+model Clase {
+  id            Int           @id @default(autoincrement())
+  nombre        String
+  instructora   String
+  horario       String
+  cupo          Int
+  inscripciones Inscripcion[]
+}
+
+model Inscripcion {
+  id           Int    @id @default(autoincrement())
+  alumnoNombre String
+  alumnoCorreo String
+  estado       Estado @default(PENDIENTE)
+  claseId      Int
+  clase        Clase  @relation(fields: [claseId], references: [id])
+}
