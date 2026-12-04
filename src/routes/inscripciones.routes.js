@@ -2,17 +2,17 @@ import express from 'express';
 import {
   registrarInscripcion,
   listarInscripciones,
-  obtenerInscripcion,
-  actualizarEstado,
+  verInscripcion,
+  modificarInscripcion,
   borrarInscripcion,
 } from '../controllers/inscripciones.controller.js';
 
-const inscripcionRouter = express.Router();
+const inscripcionesRouter = express.Router();
 
-inscripcionRouter.post('/', registrarInscripcion);
-inscripcionRouter.get('/', listarInscripciones);
-inscripcionRouter.get('/:id', obtenerInscripcion);
-inscripcionRouter.patch('/:id', actualizarEstado);
-inscripcionRouter.delete('/:id', borrarInscripcion);
+inscripcionesRouter.post('/', registrarInscripcion);
+inscripcionesRouter.get('/', listarInscripciones);
+inscripcionesRouter.get('/:id', verInscripcion);
+inscripcionesRouter.patch('/:id', modificarInscripcion);
+inscripcionesRouter.delete('/:id', borrarInscripcion);
 
-export default inscripcionRouter;
+export default inscripcionesRouter;

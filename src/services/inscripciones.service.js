@@ -11,7 +11,7 @@ function obtenerInscripciones() {
   return prisma.inscripcion.findMany();
 }
 
-async function obtenerInscripcionPorId(id) {
+async function buscarInscripcionPorId(id) {
   const inscripcion = await prisma.inscripcion.findUnique({ where: { id } });
   if (!inscripcion) {
     throw new ErrorHttp(
@@ -22,8 +22,8 @@ async function obtenerInscripcionPorId(id) {
   return inscripcion;
 }
 
-async function actualizarEstadoInscripcion(id, nuevoEstado) {
-  await obtenerInscripcionPorId(id);
+async function actualizarInscripcion(id, nuevoEstado) {
+  await buscarInscripcionPorId(id);
   return prisma.inscripcion.update({
     where: { id },
     data: { estado: nuevoEstado },
@@ -31,14 +31,14 @@ async function actualizarEstadoInscripcion(id, nuevoEstado) {
 }
 
 async function eliminarInscripcion(id) {
-  await obtenerInscripcionPorId(id);
+  await buscarInscripcionPorId(id);
   await prisma.inscripcion.delete({ where: { id } });
 }
 
 export {
   crearInscripcion,
   obtenerInscripciones,
-  obtenerInscripcionPorId,
-  actualizarEstadoInscripcion,
+  buscarInscripcionPorId,
+  actualizarInscripcion,
   eliminarInscripcion,
 };

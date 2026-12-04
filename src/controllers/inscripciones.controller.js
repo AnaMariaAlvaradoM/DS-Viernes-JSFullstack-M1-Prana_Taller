@@ -1,8 +1,8 @@
 import {
   crearInscripcion,
   obtenerInscripciones,
-  obtenerInscripcionPorId,
-  actualizarEstadoInscripcion,
+  buscarInscripcionPorId,
+  actualizarInscripcion,
   eliminarInscripcion,
 } from '../services/inscripciones.service.js';
 
@@ -20,16 +20,16 @@ async function listarInscripciones(req, res) {
   res.json(inscripciones);
 }
 
-async function obtenerInscripcion(req, res) {
+async function verInscripcion(req, res) {
   const inscripcionId = Number(req.params.id);
-  const inscripcion = await obtenerInscripcionPorId(inscripcionId);
+  const inscripcion = await buscarInscripcionPorId(inscripcionId);
   res.json(inscripcion);
 }
 
-async function actualizarEstado(req, res) {
+async function modificarInscripcion(req, res) {
   const inscripcionId = Number(req.params.id);
   const nuevoEstado = req.body.estado;
-  const inscripcion = await actualizarEstadoInscripcion(
+  const inscripcion = await actualizarInscripcion(
     inscripcionId,
     nuevoEstado,
   );
@@ -45,7 +45,7 @@ async function borrarInscripcion(req, res) {
 export {
   registrarInscripcion,
   listarInscripciones,
-  obtenerInscripcion,
-  actualizarEstado,
+  verInscripcion,
+  modificarInscripcion,
   borrarInscripcion,
 };

@@ -1,13 +1,22 @@
 import express from 'express';
 import {
+  registrarClase,
   listarClases,
-  obtenerClaseById,
+  verClase,
+  modificarClase,
+  borrarClase,
 } from '../controllers/clases.controller.js';
 
-const claseRouter = express.Router();
+const clasesRouter = express.Router();
 
-claseRouter.get('/', listarClases);
+clasesRouter.post('/', registrarClase);
 
-claseRouter.get('/:id', obtenerClaseById);
+clasesRouter.get('/', listarClases);
 
-export default claseRouter;
+clasesRouter.get('/:id', verClase);
+
+clasesRouter.put('/:id', modificarClase);
+
+clasesRouter.delete('/:id', borrarClase);
+
+export default clasesRouter;
