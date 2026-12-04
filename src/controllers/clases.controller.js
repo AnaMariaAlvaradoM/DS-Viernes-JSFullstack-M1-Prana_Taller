@@ -1,13 +1,13 @@
 import { getClases, getClaseById } from '../services/clases.service.js';
 
-function listarClases(req, res) {
-  const clases = getClases();
+async function listarClases(req, res) {
+  const clases = await getClases();
   res.json(clases);
 }
 
-function obtenerClaseById(req, res) {
+async function obtenerClaseById(req, res) {
   const claseId = Number(req.params.id);
-  const clase = getClaseById(claseId);
+  const clase = await getClaseById(claseId);
 
   if (!clase) {
     return res
