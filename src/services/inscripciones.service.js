@@ -22,4 +22,28 @@ function obtenerInscripcionPorId(id) {
   return inscripciones.find((inscripcion) => inscripcion.id === id);
 }
 
-export { crearInscripcion, obtenerInscripciones, obtenerInscripcionPorId };
+function actualizarEstadoInscripcion(id, nuevoEstado) {
+  const inscripcion = obtenerInscripcionPorId(id);
+  if (!inscripcion) {
+    return undefined;
+  }
+  inscripcion.estado = nuevoEstado;
+  return inscripcion;
+}
+
+function eliminarInscripcion(id) {
+  const index = inscripciones.findIndex((inscripcion) => inscripcion.id === id);
+  if (index !== -1) {
+    inscripciones.splice(index, 1);
+    return true;
+  }
+  return false;
+}
+
+export {
+  crearInscripcion,
+  obtenerInscripciones,
+  obtenerInscripcionPorId,
+  actualizarEstadoInscripcion,
+  eliminarInscripcion,
+};
