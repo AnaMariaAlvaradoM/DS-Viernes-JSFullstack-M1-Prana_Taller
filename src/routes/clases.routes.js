@@ -4,10 +4,10 @@ import {
   obtenerClaseById,
 } from '../controllers/clases.controller.js';
 
-const router = express.Router();
+const claseRouter = express.Router();
 
-router.get('/', listarClases);
+claseRouter.get('/', listarClases);
 
-router.get('/:id', obtenerClaseById);
+claseRouter.get('/:id', obtenerClaseById);
 
-export default router;
+export default claseRouter;
