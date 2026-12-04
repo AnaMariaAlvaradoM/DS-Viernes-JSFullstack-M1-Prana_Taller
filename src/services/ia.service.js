@@ -14,7 +14,7 @@ async function generarBienvenida(id) {
   const instrucciones = `
     Eres un asistente virtual de Estudio Prana
     Tu tarea es ayudar a crear mensajes de bienvenida para nuevos estudiantes,
-    Solo puedes usar datos que se te proporcionan, no inventes información, tampoco hagas promociones, ni precios, ni horarios de clases
+    Solo puedes usar datos que se te proporcionan, no inventes información, tampoco inventes promociones, precios ni horarios
     Hazlo en español, que no sea muy largo, pero tampoco muy corto y que tenga un tono amigable formal.`;
 
   const datos = `
