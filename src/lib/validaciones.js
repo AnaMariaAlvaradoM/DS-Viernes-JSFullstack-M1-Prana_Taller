@@ -14,4 +14,23 @@ function validarId(id) {
     throw new ErrorHttp(400, 'El id debe ser un número entero positivo');
   }
 }
-export { validarClase, validarId };
+
+function validarInscripcion(alumnoNombre, alumnoCorreo) {
+  if (!alumnoNombre || !alumnoCorreo) {
+    throw new ErrorHttp(400, 'Falta nombre o correo del alumno');
+  }
+  if (!alumnoCorreo.includes('@')) {
+    throw new ErrorHttp(400, 'El correo no es válido');
+  }
+}
+
+function validarEstado(estado) {
+  const estadosValidos = ['PENDIENTE', 'CONFIRMADA', 'CANCELADA', 'ASISTIO'];
+  if (!estadosValidos.includes(estado)) {
+    throw new ErrorHttp(
+      400,
+      `El estado debe ser uno de los siguientes: ${estadosValidos.join(', ')}`,
+    );
+  }
+}
+export { validarClase, validarId, validarInscripcion, validarEstado };

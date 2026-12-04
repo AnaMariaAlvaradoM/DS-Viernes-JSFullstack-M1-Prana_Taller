@@ -16,7 +16,7 @@ async function main() {
           nombre: 'Vinyasa flow',
           instructora: 'Ana Lopez',
           horario: 'Martes 6:00 p. m.',
-          cupo: 5,
+          cupo: 12,
         },
         {
           nombre: 'Yin yoga',
