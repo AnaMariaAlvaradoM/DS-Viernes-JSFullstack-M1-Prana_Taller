@@ -20,42 +20,25 @@ async function listarInscripciones(req, res) {
   res.json(inscripciones);
 }
 
-function inscripcionNoEncontrada(res, inscripcionId) {
-  return res.status(404).json({
-    error: `La inscripción con el id ${inscripcionId} no fue encontrada`,
-  });
-}
-
 async function obtenerInscripcion(req, res) {
   const inscripcionId = Number(req.params.id);
   const inscripcion = await obtenerInscripcionPorId(inscripcionId);
-  if (!inscripcion) {
-    return inscripcionNoEncontrada(res, inscripcionId);
-  }
   res.json(inscripcion);
 }
 
 async function actualizarEstado(req, res) {
   const inscripcionId = Number(req.params.id);
   const nuevoEstado = req.body.estado;
-
   const inscripcion = await actualizarEstadoInscripcion(
     inscripcionId,
     nuevoEstado,
   );
-  if (!inscripcion) {
-    return inscripcionNoEncontrada(res, inscripcionId);
-  }
   res.json(inscripcion);
 }
 
 async function borrarInscripcion(req, res) {
   const inscripcionId = Number(req.params.id);
-
-  const eliminada = await eliminarInscripcion(inscripcionId);
-  if (!eliminada) {
-    return inscripcionNoEncontrada(res, inscripcionId);
-  }
+  await eliminarInscripcion(inscripcionId);
   res.status(204).end();
 }
 

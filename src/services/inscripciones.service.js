@@ -1,4 +1,5 @@
 import prisma from '../lib/prisma.js';
+import { ErrorHttp } from '../middlewares/errores.js';
 
 function crearInscripcion(claseId, alumnoNombre, alumnoCorreo) {
   return prisma.inscripcion.create({
@@ -10,15 +11,19 @@ function obtenerInscripciones() {
   return prisma.inscripcion.findMany();
 }
 
-function obtenerInscripcionPorId(id) {
-  return prisma.inscripcion.findUnique({ where: { id } });
+async function obtenerInscripcionPorId(id) {
+  const inscripcion = await prisma.inscripcion.findUnique({ where: { id } });
+  if (!inscripcion) {
+    throw new ErrorHttp(
+      404,
+      `La inscripción con el id ${id} no fue encontrada`,
+    );
+  }
+  return inscripcion;
 }
 
 async function actualizarEstadoInscripcion(id, nuevoEstado) {
-  const inscripcion = await obtenerInscripcionPorId(id);
-  if (!inscripcion) {
-    return undefined;
-  }
+  await obtenerInscripcionPorId(id);
   return prisma.inscripcion.update({
     where: { id },
     data: { estado: nuevoEstado },
@@ -26,12 +31,8 @@ async function actualizarEstadoInscripcion(id, nuevoEstado) {
 }
 
 async function eliminarInscripcion(id) {
-  const inscripcion = await obtenerInscripcionPorId(id);
-  if (!inscripcion) {
-    return false;
-  }
+  await obtenerInscripcionPorId(id);
   await prisma.inscripcion.delete({ where: { id } });
-  return true;
 }
 
 export {
