@@ -1,7 +1,9 @@
 import prisma from '../lib/prisma.js';
 import { ErrorHttp } from '../middlewares/errores.js';
+import { validarClase, validarId } from '../lib/validaciones.js';
 
 function crearClase(datos) {
+  validarClase(datos);
   const { nombre, instructora, horario, cupo } = datos;
   return prisma.clase.create({ data: { nombre, instructora, horario, cupo } });
 }
@@ -11,6 +13,7 @@ function obtenerClases() {
 }
 
 async function buscarClasePorId(id) {
+  validarId(id);
   const clase = await prisma.clase.findUnique({ where: { id } });
   if (!clase) {
     throw new ErrorHttp(404, `La clase con el id ${id} no fue encontrada`);
@@ -19,6 +22,8 @@ async function buscarClasePorId(id) {
 }
 
 async function actualizarClase(id, datos) {
+  validarClase(datos);
+  validarId(id);
   const { nombre, instructora, horario, cupo } = datos;
   await buscarClasePorId(id);
   return prisma.clase.update({
@@ -28,6 +33,7 @@ async function actualizarClase(id, datos) {
 }
 
 async function eliminarClase(id) {
+  validarId(id);
   await buscarClasePorId(id);
   const inscripciones = await prisma.inscripcion.count({
     where: { claseId: id },

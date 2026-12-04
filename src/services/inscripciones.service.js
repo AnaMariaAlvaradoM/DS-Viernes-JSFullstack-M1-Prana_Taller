@@ -1,7 +1,9 @@
 import prisma from '../lib/prisma.js';
 import { ErrorHttp } from '../middlewares/errores.js';
+import { validarId } from '../lib/validaciones.js';
 
 function crearInscripcion(claseId, alumnoNombre, alumnoCorreo) {
+  validarId(claseId);
   return prisma.inscripcion.create({
     data: { claseId, alumnoNombre, alumnoCorreo },
   });
@@ -12,6 +14,7 @@ function obtenerInscripciones() {
 }
 
 async function buscarInscripcionPorId(id) {
+  validarId(id);
   const inscripcion = await prisma.inscripcion.findUnique({ where: { id } });
   if (!inscripcion) {
     throw new ErrorHttp(
