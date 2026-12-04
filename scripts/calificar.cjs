@@ -1,7 +1,9 @@
-// Adaptador JavaScript (node:test): corre los tests de cada ejercicio y calcula la nota (0.0 a 5.0).
-// La lista de ejercicios sale de .github/calificacion.json
-// Uso local:   npm test          → todos los ejercicios
+// Adaptador JavaScript (node:test para la API y Vitest para la interfaz en web/): corre los tests de cada
+// ejercicio y calcula la nota (0.0 a 5.0) de cada módulo. La lista de ejercicios sale de .github/calificacion.json
+// Uso local:   npm test          → los módulos abiertos (los que todavía cuentan para la nota)
 //              npm test -- 03    → solo el ejercicio 03
+//              npm test -- F5    → solo la Fase 5
+//              npm test -- M1    → todo el Módulo 1 (solo para mirar)
 // En GitHub Actions además genera resultado.json y el resumen del run.
 // Los tests encienden tu servidor (src/index.js) en el puerto 3000: apágalo antes de correr npm test.
 
@@ -15,10 +17,51 @@ const TIEMPO_MAXIMO_MS = 30000;
 const TIEMPO_POR_TEST_MS = 12000;
 const MAX_FALLOS_EN_CONSOLA = 2;
 const EN_GITHUB = process.env.GITHUB_ACTIONS === "true";
+const VITEST = path.join(RAIZ, "node_modules", "vitest", "vitest.mjs");
+const MODULOS = CONFIG.modulos && CONFIG.modulos.length ? CONFIG.modulos : [{ numero: 1, nombre: "Taller", fechaLimite: CONFIG.fechaLimite }];
+const moduloDe = (ejercicio) => ejercicio.modulo || 1;
+const nombreModulo = (numero) => (MODULOS.find((m) => m.numero === numero) || {}).nombre || `Módulo ${numero}`;
+const abierto = (m) => !m.fechaLimite || new Date() <= new Date(m.fechaLimite);
 
 function nombresDeTests(rutaTest) {
   const codigo = fs.readFileSync(rutaTest, "utf8");
-  return [...codigo.matchAll(/^test\((["'])(.+?)\1,/gm)].map((m) => m[2]);
+  return [...codigo.matchAll(/^test\((["'`])(.+?)\1,/gm)].map((m) => m[2]);
+}
+
+// Interfaz (web/): Vitest con jsdom, una corrida por archivo de pruebas
+function ejecutarVitest(rutaTest) {
+  const carpeta = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "prana-"));
+  const salida = path.join(carpeta, "vitest.json");
+  const proceso = spawnSync(
+    process.execPath,
+    [VITEST, "run", path.relative(RAIZ, rutaTest), "--reporter=json", `--outputFile=${salida}`, "--pool=threads", "--no-file-parallelism"],
+    { cwd: RAIZ, encoding: "utf8", timeout: 120000, killSignal: "SIGKILL", env: { ...process.env, CI: "true", FORCE_COLOR: "0" } }
+  );
+  let reporte = null;
+  try { reporte = JSON.parse(fs.readFileSync(salida, "utf8")); } catch { reporte = null; }
+  fs.rmSync(carpeta, { recursive: true, force: true });
+  const fallidos = [];
+  let pasados = 0;
+  let aviso = "";
+  for (const archivo of (reporte && reporte.testResults) || []) {
+    for (const r of archivo.assertionResults || []) {
+      if (r.status === "passed") pasados++;
+      else fallidos.push({ nombre: r.title, mensaje: mensajeVitest((r.failureMessages || [])[0] || "") });
+    }
+    if (archivo.message && !(archivo.assertionResults || []).length) aviso = mensajeVitest(archivo.message);
+  }
+  if (!reporte) aviso = "No se pudieron correr las pruebas de la interfaz: ejecuta npm install en la raíz del repo.";
+  return { pasados, fallidos, aviso, agotado: Boolean(proceso.error && proceso.error.code === "ETIMEDOUT") };
+}
+
+function mensajeVitest(texto) {
+  const limpio = String(texto).replace(/\x1b\[[0-9;]*m/g, "");
+  const primera = limpio.split(/\r?\n/).find((l) => l.trim()) || "";
+  const propio = primera.match(/^(?:AssertionError: |Error: )?(.+?): expected /);
+  if (propio) return propio[1];
+  if (/Falta el archivo|debe tener un export default/.test(primera)) return primera.replace(/^Error: /, "");
+  if (/Failed to (resolve|load)|Cannot find module/.test(primera)) return "No encuentro un archivo que importas: revisa el nombre, la carpeta y la extensión.";
+  return primera.length > 220 ? primera.slice(0, 220) + "…" : primera;
 }
 
 function primeraLineaDeError(lineas, desde) {
@@ -93,6 +136,10 @@ function correrEjercicio(ejercicio) {
   const rutaTest = path.join(RAIZ, ejercicio.test);
   const nombres = nombresDeTests(rutaTest);
   const total = nombres.length;
+  if (ejercicio.runner === "vitest") {
+    const v = ejecutarVitest(rutaTest);
+    return { id: ejercicio.id, titulo: ejercicio.titulo, modulo: moduloDe(ejercicio), pasados: Math.min(v.pasados, total), total, fallidos: v.fallidos, aviso: v.agotado ? "Tiempo agotado." : v.aviso };
+  }
   let r = ejecutar(rutaTest, [], TIEMPO_MAXIMO_MS);
 
   let aviso = "";
@@ -106,6 +153,7 @@ function correrEjercicio(ejercicio) {
   return {
     id: ejercicio.id,
     titulo: ejercicio.titulo,
+    modulo: moduloDe(ejercicio),
     pasados: Math.min(r.pasados, total),
     total,
     fallidos: r.fallidos,
@@ -137,8 +185,11 @@ function imprimirEnConsola(resultados, resumen) {
     const ocultos = r.fallidos.length - MAX_FALLOS_EN_CONSOLA;
     if (ocultos > 0) console.log(`     … y ${ocultos} test(s) más por corregir`);
   }
-  console.log(`\n📊 Tests aprobados: ${resumen.pasados}/${resumen.total}`);
-  console.log(`🎯 Nota: ${resumen.nota.toFixed(1)} / 5.0\n`);
+  console.log("");
+  for (const m of resumen.modulos) {
+    console.log(`📊 ${m.nombre} · Tests aprobados: ${m.pasados}/${m.total} · 🎯 Nota: ${m.nota.toFixed(1)} / 5.0`);
+  }
+  console.log("");
 }
 
 function escribirResumenGithub(resultados, resumen) {
@@ -154,8 +205,7 @@ function escribirResumenGithub(resultados, resumen) {
     });
 
   const markdown = [
-    `## 🎯 Nota: ${resumen.nota.toFixed(1)} / 5.0`,
-    `Tests aprobados: **${resumen.pasados}/${resumen.total}**`,
+    ...resumen.modulos.map((m) => `## 🎯 Nota ${m.nombre}: ${m.nota.toFixed(1)} / 5.0 (${m.pasados}/${m.total} tests)`),
     "",
     "| Estado | Ejercicio | Tests |",
     "|---|---|---|",
@@ -171,17 +221,32 @@ function escribirResumenGithub(resultados, resumen) {
   fs.writeFileSync(path.join(RAIZ, "resultado.json"), JSON.stringify({ ejercicios: paraArtefacto }));
 }
 
-const filtro = process.argv[2];
-const ejercicios = CONFIG.ejercicios.filter((e) => !filtro || e.id === filtro.padStart(2, "0"));
+const filtro = (process.argv[2] || "").toUpperCase();
+let ejercicios;
+if (/^M\d+$/.test(filtro)) {
+  ejercicios = CONFIG.ejercicios.filter((e) => moduloDe(e) === Number(filtro.slice(1)));
+} else if (/^F\d+$/.test(filtro)) {
+  ejercicios = CONFIG.ejercicios.filter((e) => e.titulo.toUpperCase().startsWith(`${filtro} `));
+} else if (filtro) {
+  ejercicios = CONFIG.ejercicios.filter((e) => e.id === filtro.padStart(2, "0"));
+} else {
+  const abiertos = MODULOS.filter(abierto).map((m) => m.numero);
+  const activos = abiertos.length ? abiertos : [CONFIG.moduloActivo || MODULOS[MODULOS.length - 1].numero];
+  ejercicios = CONFIG.ejercicios.filter((e) => activos.includes(moduloDe(e)));
+}
 
 if (ejercicios.length === 0) {
-  const ids = CONFIG.ejercicios.map((e) => e.id).join(", ");
-  console.log(`No encontré el ejercicio "${filtro}". Los disponibles son: ${ids}`);
+  const ids = [...CONFIG.ejercicios.map((e) => e.id), "F1…F8", ...MODULOS.map((m) => `M${m.numero}`)].join(", ");
+  console.log(`No encontré "${process.argv[2]}". Los disponibles son: ${ids}`);
   process.exit(1);
 }
 
 const resultados = ejercicios.map(correrEjercicio);
-const resumen = calcularNota(resultados);
+const numeros = [...new Set(resultados.map((r) => r.modulo))];
+const resumen = {
+  ...calcularNota(resultados),
+  modulos: numeros.map((n) => ({ numero: n, nombre: nombreModulo(n), ...calcularNota(resultados.filter((r) => r.modulo === n)) })),
+};
 
 imprimirEnConsola(resultados, resumen);
 if (EN_GITHUB) escribirResumenGithub(resultados, resumen);

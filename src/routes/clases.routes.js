@@ -1,12 +1,18 @@
 import { Router } from 'express';
-import * as clasesController from '../controllers/clases.controller.js';
+import {
+  listarClases,
+  obtenerClase,
+  crearClase,
+  actualizarClase,
+  eliminarClase,
+} from '../controllers/clases.controller.js';
 
 const router = Router();
 
-router.get('/', clasesController.listar);
-router.get('/:id', clasesController.obtener);
-router.post('/', clasesController.crear);
-router.put('/:id', clasesController.actualizar);
-router.delete('/:id', clasesController.eliminar);
+router.get('/', listarClases);
+router.get('/:id', obtenerClase);
+router.post('/', crearClase);
+router.put('/:id', actualizarClase);
+router.delete('/:id', eliminarClase);
 
 export default router;

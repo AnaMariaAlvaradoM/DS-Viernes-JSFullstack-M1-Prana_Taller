@@ -37,6 +37,19 @@ El taller crece clase a clase. Cada fase nueva llega a este mismo repositorio y 
 
 Tu código va en la carpeta `src/` y, desde la Fase 2, tu colección de Postman va en `postman/`. Desde la Fase 3 también entregas `prisma/` (schema, migraciones y seed) y `.env.example`, y en la Fase 4, `PROYECTO.md`. El archivo de arranque siempre es `src/index.js`.
 
+### Módulo 2 · La interfaz en React (carpeta `web/`)
+
+| Fase | Qué construyes | Enunciado | Checkpoint |
+|---|---|---|---|
+| 5 | La interfaz en React con Vite y Tailwind: encabezado, tarjetas y lista de clases | `enunciados/fase-5.md` | Dom 13 dic |
+| 6 | La interfaz habla con tu API: rutas, Axios, carga y errores | `enunciados/fase-6.md` (se publica el 11 dic) | Dom 20 dic |
+| 7 | Cada alumno, su cuenta: registro, login con JWT y rutas protegidas | `enunciados/fase-7.md` (se publica el 18 dic) | Dom 10 ene |
+| 8 | El asistente de Prana con IA | `enunciados/fase-8.md` (se publica el 15 ene) | Vie 22 ene (cierre) |
+
+**Cada módulo tiene su propia nota.** La del Módulo 1 (la API) sale en la etiqueta `Nota X.X` y se calcula hasta el viernes 4 de diciembre a las 11:59 p. m. La del Módulo 2 (la interfaz) sale en la etiqueta `Nota M2 X.X` y en un comentario aparte, hasta el viernes 22 de enero de 2027.
+
+Para probar solo una fase: `npm test -- F5`. Para ver solo un módulo: `npm test -- M1` o `npm test -- M2`.
+
 ---
 
 ## Paso 1 · Fork
@@ -154,7 +167,7 @@ git push
 
 ---
 
-## Paso 6 · Pull Request (solo UNO en todo el taller)
+## Paso 6 · Pull Request (solo UNO en todo el taller, también para el Módulo 2)
 
 ### Qué es
 
