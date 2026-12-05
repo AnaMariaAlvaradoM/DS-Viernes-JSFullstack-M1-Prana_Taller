@@ -70,7 +70,7 @@ Por qué lo armé así:
 
 - **Rol:** el mensaje lo envía Lucía, así que la IA escribe como su asistente y firma con su nombre.
 - **Tarea:** una sola tarea concreta, para que no se desvíe.
-- **Límites:** Lucía pidió que no invente promociones ni horarios. Por eso la IA solo usa los datos de la base.
+- **Límites:** Lucía pidió que no invente promociones ni horarios, entonces lo prohibí. Por eso la IA solo usa los datos de la base.
 - **Formato:** tono cálido y mensaje corto, con uno o dos emojis, porque es una bienvenida que se lee rápido en el celular.
 
 Si la IA falla, rechaza la llave o devuelve un texto vacío, la API responde 503 y el resto de los endpoints sigue funcionando. Si la inscripción está cancelada, responde 409 sin gastar una llamada a la IA.
