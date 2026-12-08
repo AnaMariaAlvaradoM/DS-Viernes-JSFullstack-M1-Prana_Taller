@@ -46,7 +46,7 @@ Tu código va en la carpeta `src/` y, desde la Fase 2, tu colección de Postman 
 | 7 | Cada alumno, su cuenta: registro, login con JWT y rutas protegidas | `enunciados/fase-7.md` (se publica el 18 dic) | Dom 10 ene |
 | 8 | El asistente de Prana con IA | `enunciados/fase-8.md` (se publica el 15 ene) | Vie 22 ene (cierre) |
 
-**Cada módulo tiene su propia nota.** La del Módulo 1 (la API) sale en la etiqueta `Nota X.X` y se calcula hasta el martes 12 de enero de 2027 a las 11:59 p. m. (plazo ampliado) La del Módulo 2 (la interfaz) sale en la etiqueta `Nota M2 X.X` y en un comentario aparte, hasta el viernes 22 de enero de 2027.
+**Cada módulo tiene su propia nota.** La del Módulo 1 (la API) sale en la etiqueta `Nota X.X` y se calcula hasta el viernes 4 de diciembre a las 11:59 p. m. La del Módulo 2 (la interfaz) sale en la etiqueta `Nota M2 X.X` y en un comentario aparte, hasta el viernes 22 de enero de 2027.
 
 Para probar solo una fase: `npm test -- F5`. Para ver solo un módulo: `npm test -- M1` o `npm test -- M2`.
 
