@@ -22,8 +22,8 @@ En esta fase haces lo mismo que hicimos en clase con Agendia: creas la interfaz 
 Tu API del Módulo 1 se queda como está, en `src/`. La interfaz va en una carpeta nueva: **`web/`**.
 
 > [!note] Dos notas
-> Desde ahora tu PR tiene dos notas: **Nota X.X** (Módulo 1, la API) y **Nota M2 X.X** (Módulo 2, la interfaz). El Módulo 1 se sigue calificando hasta su cierre, el viernes 4 de diciembre a las 11:59 p. m.
-
+> Desde ahora tu PR tiene dos notas: **Nota X.X** (Módulo 1, la API) y **Nota M2 X.X** (Módulo 2, la interfaz). El Módulo 1 se sigue calificando hasta su cierre, el martes 12 de enero de 2027 a las 11:59 p. m. (plazo ampliado)
+>>>>>>> main
 ---
 
 ### 1 · Crea el proyecto
