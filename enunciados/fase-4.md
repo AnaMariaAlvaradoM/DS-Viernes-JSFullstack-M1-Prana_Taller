@@ -68,7 +68,7 @@ Los **datos** (`input`) van aparte y salen de la base: nombre del alumno, nombre
 | `POST /api/ia/inscripciones/:id/bienvenida` | **200** con `{ "inscripcionId", "correo", "mensaje" }` |
 | … con un id que no es número | **400** |
 | … con una inscripción que no existe | **404** (sin llamar a la IA) |
-| … con una inscripción `CANCELADA` | **409** (sin llamar a la IA) |
+| … con una inscripción `CANCELADA` | **409 ** (sin llamar a la IA) |
 | … si la IA falla, rechaza la llave o devuelve un texto vacío | **503** con `{ "error": "mensaje claro" }` |
 
 Organízalo en capas: `src/routes/ia.routes.js`, `src/controllers/ia.controller.js` (sin `openai` adentro) y `app.use('/api/ia', ...)` en `src/app.js`, **antes** del middleware de errores.

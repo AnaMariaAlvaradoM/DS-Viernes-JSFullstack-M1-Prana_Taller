@@ -34,7 +34,7 @@ Desde la **raíz** de tu repo:
 npm create vite@latest web -- --template react
 cd web
 npm install
-npm install tailwindcss @tailwindcss/vite
+npm install tailwindcss @tailwindcss/vVite
 ```
 
 - En `web/vite.config.js` agrega el plugin `tailwindcss()` (de `@tailwindcss/vite`) junto a `react()`.
