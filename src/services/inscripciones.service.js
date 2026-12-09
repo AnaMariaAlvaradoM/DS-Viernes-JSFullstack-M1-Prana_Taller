@@ -11,8 +11,8 @@ function validarDatos(datos){
     exigirCorreo(datos, 'alumnoCorreo');
     return leerId(datos.claseId, "clase");}
 
-export async function crear(datos = {}) {
 
+export async function crear(datos = {}) {
 const claseId = validarDatos(datos);
 const clase = await clasesService.buscarPorId(claseId);
   const cantidad = await prisma.inscripcion.count({ where: { claseId: clase.id, estado: {not: 'CANCELADA'} }, });
