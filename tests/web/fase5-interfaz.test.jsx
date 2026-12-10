@@ -1,7 +1,11 @@
 // Fase 5 · La interfaz de Estudio Prana (carpeta web/)
 import { expect, test } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { archivosDe, cargar, codigoSinComentarios, componente, leer } from "./ayudas.js";
+import { render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { archivosDe, cargar, codigoSinComentarios, componente, leer, servidorFalso } from "./ayudas.js";
+
+// Desde la Fase 6 los componentes pueden tener enlaces: por eso se pintan dentro de un router de prueba.
+const conRouter = (elemento, ruta = "/") => render(<MemoryRouter initialEntries={[ruta]}>{elemento}</MemoryRouter>);
 
 const HATHA = { id: 1, nombre: "Hatha suave", instructora: "Lucía Ortiz", horario: "Lunes 7:00 a. m.", cupo: 15 };
 const LLENA = { id: 9, nombre: "Vinyasa", instructora: "Marcela Díaz", horario: "Martes 6:30 p. m.", cupo: 0 };
@@ -33,13 +37,13 @@ test("data/clases.js exporta al menos 4 clases con id, nombre, instructora, hora
 
 test("Encabezado muestra el título Estudio Prana", async () => {
   const Encabezado = await componente("web/src/components/Encabezado.jsx");
-  render(<Encabezado />);
+  conRouter(<Encabezado />);
   expect(screen.queryByRole("heading", { level: 1, name: "Estudio Prana" }), 'Encabezado debería tener un <h1> con el texto "Estudio Prana"').not.toBeNull();
 });
 
 test("TarjetaClase muestra nombre, instructora, horario y cupos", async () => {
   const TarjetaClase = await componente("web/src/components/TarjetaClase.jsx");
-  render(<TarjetaClase clase={HATHA} />);
+  conRouter(<TarjetaClase clase={HATHA} />);
   expect(screen.queryByText("Hatha suave"), "La tarjeta debería mostrar el nombre de la clase (prop clase)").not.toBeNull();
   expect(screen.queryByText(/Lucía Ortiz/), "La tarjeta debería mostrar la instructora").not.toBeNull();
   expect(screen.queryByText(/Lunes 7:00 a\. m\./), "La tarjeta debería mostrar el horario").not.toBeNull();
@@ -48,14 +52,14 @@ test("TarjetaClase muestra nombre, instructora, horario y cupos", async () => {
 
 test("TarjetaClase con cupo 0 muestra Clase llena", async () => {
   const TarjetaClase = await componente("web/src/components/TarjetaClase.jsx");
-  render(<TarjetaClase clase={LLENA} />);
+  conRouter(<TarjetaClase clase={LLENA} />);
   expect(screen.queryByText("Clase llena"), 'Si el cupo es 0, la tarjeta debería decir "Clase llena"').not.toBeNull();
   expect(screen.queryByText("Cupos: 0"), 'Si el cupo es 0, no debería decir "Cupos: 0"').toBeNull();
 });
 
 test("ListaClases pinta una tarjeta por clase", async () => {
   const ListaClases = await componente("web/src/components/ListaClases.jsx");
-  render(<ListaClases clases={[HATHA, LLENA]} />);
+  conRouter(<ListaClases clases={[HATHA, LLENA]} />);
   expect(screen.queryByText("Hatha suave"), "ListaClases debería pintar la clase Hatha suave (prop clases)").not.toBeNull();
   expect(screen.queryByText("Vinyasa"), "ListaClases debería pintar la clase Vinyasa").not.toBeNull();
   expect(codigoSinComentarios("web/src/components/ListaClases.jsx"), "ListaClases debería usar .map y TarjetaClase con key").toMatch(/\.map\s*\([\s\S]*<TarjetaClase[\s\S]*key=/);
@@ -64,9 +68,14 @@ test("ListaClases pinta una tarjeta por clase", async () => {
 test("App muestra el encabezado y las clases de data/clases.js", async () => {
   const App = await componente("web/src/App.jsx");
   const { clases } = await cargar("web/src/data/clases.js");
-  render(<App />);
+  servidorFalso();
+  // En la Fase 5 App pinta la lista directamente; desde la Fase 6, la lista vive en /clases y llega de la API
+  conRouter(<App />, "/clases");
   expect(screen.queryByRole("heading", { level: 1, name: "Estudio Prana" }), "App debería mostrar el Encabezado").not.toBeNull();
-  expect(screen.queryByText(clases[0].nombre), `App debería mostrar la lista de clases (por ejemplo, "${clases[0].nombre}")`).not.toBeNull();
+  await waitFor(
+    () => expect(screen.queryByText(clases[0].nombre) || screen.queryByText("Hatha suave"), `App debería mostrar la lista de clases (por ejemplo, "${clases[0].nombre}")`).not.toBeNull(),
+    { timeout: 2000 },
+  );
 });
 
 test("los componentes viven en web/src/components y usan className (no class)", () => {

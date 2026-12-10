@@ -153,6 +153,19 @@
       "titulo": "F5 · Interfaz en React",
       "runner": "vitest",
       "test": "tests/web/fase5-interfaz.test.jsx"
+    },
+    {
+      "id": "21",
+      "modulo": 2,
+      "titulo": "F6 · CORS en la API",
+      "test": "tests/21-cors.test.js"
+    },
+    {
+      "id": "22",
+      "modulo": 2,
+      "titulo": "F6 · La interfaz habla con la API",
+      "runner": "vitest",
+      "test": "tests/web/fase6-api.test.jsx"
     }
   ]
 }

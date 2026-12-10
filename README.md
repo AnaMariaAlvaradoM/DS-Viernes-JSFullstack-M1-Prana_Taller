@@ -42,7 +42,7 @@ Tu código va en la carpeta `src/` y, desde la Fase 2, tu colección de Postman 
 | Fase | Qué construyes | Enunciado | Checkpoint |
 |---|---|---|---|
 | 5 | La interfaz en React con Vite y Tailwind: encabezado, tarjetas y lista de clases | `enunciados/fase-5.md` | Dom 13 dic |
-| 6 | La interfaz habla con tu API: rutas, Axios, carga y errores | `enunciados/fase-6.md` (se publica el 11 dic) | Dom 20 dic |
+| 6 | La interfaz habla con tu API: CORS, rutas, Axios, carga y errores, inscribirse y cancelar | `enunciados/fase-6.md` | Dom 20 dic |
 | 7 | Cada alumno, su cuenta: registro, login con JWT y rutas protegidas | `enunciados/fase-7.md` (se publica el 18 dic) | Dom 10 ene |
 | 8 | El asistente de Prana con IA | `enunciados/fase-8.md` (se publica el 15 ene) | Vie 22 ene (cierre) |
 
