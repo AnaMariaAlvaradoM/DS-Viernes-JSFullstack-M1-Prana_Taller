@@ -23,7 +23,7 @@ Tu API del Módulo 1 se queda como está, en `src/`. La interfaz va en una carpe
 
 > [!note] Dos notas
 > Desde ahora tu PR tiene dos notas: **Nota X.X** (Módulo 1, la API) y **Nota M2 X.X** (Módulo 2, la interfaz). El Módulo 1 se sigue calificando hasta su cierre, el martes 12 de enero de 2027 a las 11:59 p. m. (plazo ampliado)
->>>>>>> main
+
 ---
 
 ### 1 · Crea el proyecto
@@ -34,7 +34,7 @@ Desde la **raíz** de tu repo:
 npm create vite@latest web -- --template react
 cd web
 npm install
-npm install tailwindcss @tailwindcss/vite
+npm install tailwindcss @tailwindcss/vVite
 ```
 
 - En `web/vite.config.js` agrega el plugin `tailwindcss()` (de `@tailwindcss/vite`) junto a `react()`.
